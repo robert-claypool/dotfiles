@@ -93,7 +93,12 @@ fi
 mkdir -p "$TARGET_HOME/.keystone/toolchain/active/bin"
 HOME="$TARGET_HOME" ZDOTDIR="$TARGET_HOME" zsh -c 'test "$HOME/.keystone/toolchain/active/bin" = "${path[1]}"'
 
+# Tools such as Keystone Toolchain and gh write to the global Git config. Apply
+# must seed that file on a new machine but never overwrite it afterwards.
+git config --file "$TARGET_HOME/.config/git/config" --add core.hooksPath /tool-owned/hooks
+
 chezmoi "${CHEZMOI_ARGS[@]}" apply
+test "$(git config --file "$TARGET_HOME/.config/git/config" --get core.hooksPath)" = "/tool-owned/hooks"
 if [[ -n "$(chezmoi "${CHEZMOI_ARGS[@]}" status)" ]]; then
     printf 'Chezmoi target is not idempotent after its second apply.\n' >&2
     chezmoi "${CHEZMOI_ARGS[@]}" status >&2
