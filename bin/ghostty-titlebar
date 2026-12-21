@@ -40,9 +40,18 @@ set_mode() {
     mkdir -p "$(dirname "$file")"
     tmp="$(mktemp)"
     if [[ -f "$file" ]]; then
+        # Drop this command's own comment and collapse blank runs so repeated
+        # rewrites never grow the file.
         awk '
             /^[[:space:]]*macos-titlebar-style[[:space:]]*=/ { next }
-            { print }
+            /^# Ghostty applies this only to new windows\.$/ { next }
+            /^[[:space:]]*$/ { blank = 1; next }
+            {
+                if (blank && printed) print ""
+                blank = 0
+                printed = 1
+                print
+            }
         ' "$file" >"$tmp"
     else
         {

@@ -40,9 +40,16 @@ set_style() {
     temp_file="$(mktemp "$config_dir/.ghostty-local.XXXXXX")"
 
     if [[ -f "$GHOSTTY_LOCAL_CONFIG" ]]; then
+        # Collapse blank runs so scheduled rewrites never grow the file.
         awk '
             /^[[:space:]]*font-style[[:space:]]*=/ { next }
-            { print }
+            /^[[:space:]]*$/ { blank = 1; next }
+            {
+                if (blank && printed) print ""
+                blank = 0
+                printed = 1
+                print
+            }
         ' "$GHOSTTY_LOCAL_CONFIG" >"$temp_file"
     else
         printf '%s\n' '# Machine-local Ghostty overrides; intentionally unmanaged.' >"$temp_file"
