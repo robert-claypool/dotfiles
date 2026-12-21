@@ -62,10 +62,13 @@ _dotfiles_prepend_path "$HOME/.dotnet/tools"
 _dotfiles_prepend_path "$HOME/.cargo/bin"
 _dotfiles_prepend_path "$HOME/.codeium/windsurf/bin"
 _dotfiles_prepend_path "$HOME/.antigravity/antigravity/bin"
+_dotfiles_prepend_path "$HOME/.grok/bin"
 
 if [ "$DOTFILES_OS" = "darwin" ]; then
     _dotfiles_prepend_path "/Applications/Postgres.app/Contents/Versions/latest/bin"
     _dotfiles_prepend_path "/Applications/pgModeler.app/Contents/MacOS"
+    # Ghostty adds its CLI to PATH only inside its own windows.
+    _dotfiles_prepend_path "/Applications/Ghostty.app/Contents/MacOS"
     if [ -n "$_dotfiles_homebrew_prefix" ] && [ -d "$_dotfiles_homebrew_prefix/opt/libpq/bin" ]; then
         _dotfiles_prepend_path "$_dotfiles_homebrew_prefix/opt/libpq/bin"
     fi

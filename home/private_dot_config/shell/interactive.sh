@@ -21,8 +21,8 @@ if command -v fzf >/dev/null 2>&1; then
     case "${FZF_DEFAULT_OPTS:-}" in
         *"--color="*) ;;
         *)
-            # Kanagawa Wave (matches Ghostty theme)
-            export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=bg:#1f1f28,bg+:#2a2a37,fg:#dcd7ba,fg+:#dcd7ba,hl:#e46876,hl+:#e46876,header:#e46876,info:#957fb8,prompt:#957fb8,pointer:#dcd7ba,marker:#7e9cd8,spinner:#dcd7ba"
+            # Flexoki Dark (matches Ghostty theme); -1 keeps the terminal background.
+            export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=bg:-1,bg+:#282726,fg:#cecdc3,fg+:#cecdc3,hl:#d14d41,hl+:#d14d41,header:#d14d41,info:#8b7ec8,prompt:#8b7ec8,pointer:#cecdc3,marker:#4385be,spinner:#cecdc3"
             ;;
     esac
 

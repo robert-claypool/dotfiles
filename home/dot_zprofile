@@ -2,3 +2,7 @@
 if [ -r "$HOME/.config/shell/env.sh" ]; then
     . "$HOME/.config/shell/env.sh"
 fi
+
+# >>> kstoolchain managed bin >>>
+export PATH="$HOME/.keystone/toolchain/active/bin:$PATH"
+# <<< kstoolchain managed bin <<<

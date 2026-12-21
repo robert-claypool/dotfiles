@@ -4,3 +4,7 @@
 if [ -r "$HOME/.bashrc" ]; then
     . "$HOME/.bashrc"
 fi
+
+# >>> kstoolchain managed bin >>>
+export PATH="$HOME/.keystone/toolchain/active/bin:$PATH"
+# <<< kstoolchain managed bin <<<

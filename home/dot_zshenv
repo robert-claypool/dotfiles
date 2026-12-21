@@ -2,3 +2,16 @@
 if [ -r "$HOME/.config/shell/env.sh" ]; then
     . "$HOME/.config/shell/env.sh"
 fi
+
+# Codex fleet capacity: macOS GUI shells otherwise inherit only 256 open files.
+# Raise the soft limit without lowering an existing higher limit or changing hard limits.
+_codex_nofile_soft=$(ulimit -Sn)
+_codex_nofile_hard=$(ulimit -Hn)
+_codex_nofile_target=65536
+if [ "$_codex_nofile_hard" != unlimited ] && [ "$_codex_nofile_hard" -lt "$_codex_nofile_target" ]; then
+    _codex_nofile_target=$_codex_nofile_hard
+fi
+if [ "$_codex_nofile_soft" != unlimited ] && [ "$_codex_nofile_soft" -lt "$_codex_nofile_target" ]; then
+    ulimit -S -n "$_codex_nofile_target"
+fi
+unset _codex_nofile_soft _codex_nofile_hard _codex_nofile_target

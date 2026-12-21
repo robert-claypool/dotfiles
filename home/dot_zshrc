@@ -4,8 +4,8 @@
 
 typeset -U path PATH fpath FPATH
 
-# Homebrew and package completions must be on fpath before compinit.
-for dotfiles_completion_dir in /opt/homebrew/share/zsh/site-functions /opt/homebrew/share/zsh-completions /usr/local/share/zsh/site-functions /usr/local/share/zsh-completions; do
+# Homebrew, package, and tool completions must be on fpath before compinit.
+for dotfiles_completion_dir in /opt/homebrew/share/zsh/site-functions /opt/homebrew/share/zsh-completions /usr/local/share/zsh/site-functions /usr/local/share/zsh-completions "$HOME/.grok/completions/zsh"; do
     [[ -d "$dotfiles_completion_dir" ]] && fpath=("$dotfiles_completion_dir" $fpath)
 done
 unset dotfiles_completion_dir

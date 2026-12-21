@@ -35,3 +35,7 @@ fi
 if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
 fi
+
+# >>> kstoolchain managed bin >>>
+export PATH="$HOME/.keystone/toolchain/active/bin:$PATH"
+# <<< kstoolchain managed bin <<<
