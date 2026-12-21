@@ -28,7 +28,8 @@ like?”, while each stateful system keeps its own data and recovery semantics.
 ## First-machine workflow
 
 Prerequisites are Git, Homebrew, the 1Password app with its SSH agent enabled,
-and a per-machine public key exported under ~/.ssh/<hostname>.pub.
+and a per-machine public key exported under ~/.ssh/<hostname>.pub. Rex has no
+Homebrew cask, so install it by hand; Chezmoi manages only its key bindings.
 
 ~~~sh
 mkdir -p "$HOME/git"
@@ -97,7 +98,7 @@ The environment is loaded from ~/.zshenv, so non-interactive Zsh processes and
 agent subprocesses resolve the same toolchain. The kstoolchain managed bin is
 the final PATH insertion and therefore wins over stale Go-installed adapters.
 Chezmoi preserves kstoolchain's exact managed marker block at the end of
-~/.zshrc so workstation reconciliation and Toolchain's PATH doctor converge.
+~/.zshrc, ~/.zprofile, ~/.bashrc, and ~/.bash_profile so workstation reconciliation and Toolchain's PATH doctor converge.
 
 Enhanced tools do not shadow Unix primitives:
 
@@ -136,6 +137,15 @@ key through 1Password. GitHub and Pineapple use that same explicit public key,
 with IdentitiesOnly enabled; the private key stays in the 1Password agent.
 Chezmoi renders Git's allowed-signers file from that public key so local
 signature verification uses the same machine identity.
+
+~/.config/git/config is seeded once and then left alone. Keystone Toolchain, gh,
+and other tools write machine-specific entries there with `git config --global`,
+including the active commit-hook path, so an apply must never replace it. After
+changing the template, compare it with the live file and port the change by hand:
+
+~~~sh
+diff <(chezmoi execute-template < "$(chezmoi source-path ~/.config/git/config)") ~/.config/git/config
+~~~
 
 Each machine gets its own key. Wasabi must never reuse Pineapple's machine key.
 SSH agent forwarding is disabled by default.
@@ -205,7 +215,7 @@ control plane, backed by replaceable storage engines.
 bin/check
 ~~~
 
-The gate validates shell syntax/style, Starship and Ghostty config, Chezmoi
+The gate validates shell syntax/style, Starship, Ghostty, and Rex config, Chezmoi
 rendering, an isolated-home apply, and second-apply idempotence. Testing never
 needs to overwrite the live home directory.
 

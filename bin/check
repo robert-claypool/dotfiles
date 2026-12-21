@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+# Ghostty puts its CLI on PATH only inside its own windows, so make the gate
+# independent of the terminal that runs it.
+GHOSTTY_APP_BIN="/Applications/Ghostty.app/Contents/MacOS"
+if [[ -d "$GHOSTTY_APP_BIN" ]]; then
+    export PATH="$PATH:$GHOSTTY_APP_BIN"
+fi
+
 SKIP_MISSING="false"
 FIX="false"
 
@@ -113,10 +120,11 @@ expected_keystone_tail="$(printf '%s\n' \
     '# >>> kstoolchain managed bin >>>' \
     "export PATH=\"\$HOME/.keystone/toolchain/active/bin:\$PATH\"" \
     '# <<< kstoolchain managed bin <<<')"
-actual_keystone_tail="$(tail -n 3 "$ROOT_DIR/home/dot_zshrc")"
-if [[ "$actual_keystone_tail" != "$expected_keystone_tail" ]]; then
-    fail "kstoolchain managed PATH block must be the final three lines of home/dot_zshrc"
-fi
+for startup_file in home/dot_{zshrc,zprofile,bashrc,bash_profile}; do
+    if [[ "$(tail -n 3 "$ROOT_DIR/$startup_file")" != "$expected_keystone_tail" ]]; then
+        fail "kstoolchain managed PATH block must be the final three lines of $startup_file"
+    fi
+done
 
 printf '\n== Starship\n'
 if require_cmd starship; then
@@ -130,6 +138,40 @@ fi
 if rg -n 'font-[^" ]*-nerd-font|font-family = .*Nerd Font' \
     "$ROOT_DIR/Brewfile" "$ROOT_DIR/home/private_dot_config/ghostty/config"; then
     fail "workstation font policy must not depend on a patched Nerd Font"
+fi
+
+printf '\n== Ghostty local override helpers\n'
+override_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-ghostty.XXXXXX")"
+trap 'rm -rf "$override_dir"' EXIT
+override_file="$override_dir/local"
+printf '# Local overrides\n\n\n\nfont-size = 14\n' >"$override_file"
+rewrite_overrides() {
+    GHOSTTY_LOCAL_CONFIG="$override_file" "$ROOT_DIR/bin/ghostty-font" light
+    GHOSTTY_LOCAL_CONFIG="$override_file" "$ROOT_DIR/bin/ghostty-titlebar" tabs >/dev/null
+}
+rewrite_overrides
+first_override="$(cat "$override_file")"
+rewrite_overrides
+rewrite_overrides
+if [[ "$(cat "$override_file")" != "$first_override" || "$first_override" != *"font-size = 14"* ]]; then
+    fail "Ghostty override helpers must be idempotent and preserve other settings"
+fi
+
+printf '\n== Rex\n'
+# Rex is installed by hand (it has no Homebrew cask), so its absence is not a
+# repository failure.
+rex_cli="$(command -v rex || true)"
+if [[ -z "$rex_cli" ]]; then
+    rex_cli="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+fi
+if [[ -x "$rex_cli" ]]; then
+    if ! rex_output="$(REX_CONFIG="$ROOT_DIR/home/private_dot_config/rex/init.lua" "$rex_cli" config check 2>&1)" \
+        || grep -Eiq '^(error|warning):' <<<"$rex_output"; then
+        printf '%s\n' "$rex_output" >&2
+        fail "Rex rejected home/private_dot_config/rex/init.lua"
+    fi
+else
+    warn "Rex is not installed; skipping its config check."
 fi
 
 printf '\n== Finder Quick Actions\n'
@@ -148,7 +190,10 @@ fi
 
 printf '\n== Storage report\n'
 storage_output="$("$ROOT_DIR/bin/dot" storage --home "$ROOT_DIR")"
-if [[ "$storage_output" != *"floor       ok:"* || "$storage_output" != *"Known high-growth locations"* ]]; then
+# A low disk is this machine's condition, not a repository defect: require the
+# floor verdict, but let dot doctor and dot storage do the warning.
+if [[ "$storage_output" != *"floor       ok:"* && "$storage_output" != *"floor       WARN:"* ]] \
+    || [[ "$storage_output" != *"Known high-growth locations"* ]]; then
     fail "storage report omitted its safety floor or growth inventory"
 fi
 
