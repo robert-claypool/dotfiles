@@ -63,6 +63,7 @@ test -f "$TARGET_HOME/.zshrc"
 test -f "$TARGET_HOME/.config/git/config"
 test -f "$TARGET_HOME/.config/git/allowed_signers"
 test -f "$TARGET_HOME/.config/ghostty/config"
+test -f "$TARGET_HOME/.config/rex/init.lua"
 test -L "$TARGET_HOME/.config/nvim"
 test "$(readlink "$TARGET_HOME/.config/nvim")" = "$TARGET_HOME/git/my.nvim"
 for executable_name in copy-path dot ghostty-font ghostty-titlebar tabtitle tms ttylog ws; do

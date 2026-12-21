@@ -12,7 +12,7 @@ application data, repositories, or Keystone runtime state.
 
 | State | Owner | Policy |
 | --- | --- | --- |
-| Shell, Git, SSH policy, Ghostty, Starship, Atuin config, Finder Quick Actions | Chezmoi | Render and reconcile |
+| Shell, Git, SSH policy, Ghostty, Rex, Starship, Atuin config, Finder Quick Actions | Chezmoi | Render and reconcile |
 | CLI tools and selected macOS apps | Homebrew Bundle | Explicit plan/apply |
 | Private keys and secrets | 1Password | Never copy into this repository |
 | Neovim configuration | my.nvim Git repository | Chezmoi manages only the link |
