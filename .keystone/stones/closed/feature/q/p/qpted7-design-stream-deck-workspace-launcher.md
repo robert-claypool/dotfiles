@@ -2,12 +2,13 @@
 schema: v1
 id: qpted7
 title: Design Stream Deck workspace launcher
-status: open
+status: closed
 type: feature
 priority: p2
 deps: []
 tags: [chrome, ghostty, streamdeck]
 created_at: "2026-05-01T14:59:23Z"
+closed_at: "2026-12-22T04:11:52Z"
 ---
 <!-- ksmem:managed: direct edits bypass validation; use ksmem commands -->
 ## Context
@@ -37,5 +38,7 @@ Implemented the workspace toolkit: bin/ws for Chrome/Ghostty workspace focus, bi
 - 2026-08-07T10:39:56Z | Removed the retired Hammerspoon URL bridge, Lua config, and documentation while preserving the direct ws CLI and OSA Script path. Focused shell checks and CLI smoke checks pass. Open because: physical Stream Deck button mapping and real private workspace validation remain user-driven follow-up.
 
 - 2026-08-07T10:40:01Z | rewrote section evidence (old_lines=1 new_lines=1): Keep evidence aligned with the retired Hammerspoon bridge
+
+- 2026-12-22T04:11:52Z | Removed ws at Robert's request: it is no longer needed. Deleted the command, its installed symlink, the example workspace config, and the Stream Deck guide. tabtitle, ghostty-titlebar, and ttylog stay and are documented in the README.
 
 ## Lessons

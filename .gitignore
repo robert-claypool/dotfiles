@@ -21,7 +21,6 @@ openai.token
 home/private_dot_config/ghostty/local
 home/private_dot_config/git/local
 home/private_dot_config/shell/local.sh
-home/private_dot_config/workspaces/local/
 home/private_dot_ssh/config.d/
 
 # Claude Code - track hooks and settings, ignore local data

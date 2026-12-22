@@ -121,7 +121,6 @@ These paths are intentionally unmanaged and survive every apply:
 - ~/.config/git/local — optional Git overrides
 - ~/.ssh/config.d/*.conf — additional private SSH hosts
 - ~/.config/ghostty/local — machine-local Ghostty experiments and font override
-- ~/.config/workspaces/local/*.sh — private workspace URLs and profile mappings
 
 Use 1Password references plus direnv/op run for secrets. Do not create a global
 shell secrets file.
@@ -209,6 +208,16 @@ This is an early warning only. Dataset/model materialization, checksums, pins,
 leases, receipts, eviction, and reconciliation belong in Keystone's future data
 control plane, backed by replaceable storage engines.
 
+## Terminal helpers
+
+~~~sh
+tabtitle START:codex                      # name the current terminal tab
+ghostty-titlebar native                   # try a titlebar style in the local overlay
+ttylog --name codex-start -- codex        # save a session when scrollback is not enough
+~~~
+
+Do not use ttylog --keys unless you accept that typed secrets may be captured.
+
 ## Quality gates
 
 ~~~sh
@@ -221,5 +230,3 @@ needs to overwrite the live home directory.
 
 bootstrap.sh remains only as a compatibility alias for dot init. New automation
 should call bin/dot explicitly.
-
-Workspace and Stream Deck details remain in docs/streamdeck-workspaces.md.
